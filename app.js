@@ -100,10 +100,13 @@ async function performTurn({actor, moveIndex}){
   let pFirst = player.spd >= opponent.spd ? 'player' : 'opponent';
   if(actor === 'opponent') pFirst = opponent.spd >= player.spd ? 'opponent' : 'player';
 
-  const movesThisTurn = [];
-  movesThisTurn.push({who: pFirst, moveIndex: pFirst === 'player' ? moveIndex : cpuChooseMove()});
-  const other = pFirst === 'player' ? 'opponent' : 'player';
-  movesThisTurn.push({who: other, moveIndex: other === 'player' ? moveIndex : cpuChooseMove()});
+  const playerMoveIndex = actor === 'player' ? moveIndex : Math.floor(Math.random() * player.moves.length);
+  const opponentMoveIndex = actor === 'opponent' ? moveIndex : cpuChooseMove();
+  const movesThisTurn = [
+    {who: pFirst, moveIndex: pFirst === 'player' ? playerMoveIndex : opponentMoveIndex},
+    {who: pFirst === 'player' ? 'opponent' : 'player',
+      moveIndex: pFirst === 'player' ? opponentMoveIndex : playerMoveIndex}
+  ];
 
   for(const m of movesThisTurn){
     if (battleOver) return;
