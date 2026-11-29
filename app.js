@@ -1,4 +1,3 @@
-
 /* Simple battle engine with controller & keyboard support */
 const playerTemplate = {
   name: 'Charizard', maxhp: 120, hp: 120, atk: 84, def: 78, spd: 100,
@@ -24,6 +23,7 @@ let player = JSON.parse(JSON.stringify(playerTemplate));
 let opponent = JSON.parse(JSON.stringify(opponentTemplate));
 let selectedMoveIndex = 0;
 let inputLocked = false;
+let battleOver = false;
 const logEl = document.getElementById('log');
 
 function log(text){
@@ -58,7 +58,7 @@ function createMoves(){
     btn.dataset.index = i;
     btn.innerHTML = `<div><strong>${m.name}</strong></div><div>${m.power ? m.power+' power' : (m.curative ? 'status' : '')}</div>`;
     btn.addEventListener('click', () => {
-      if(inputLocked) return;
+      if(inputLocked || battleOver) return;
       selectedMoveIndex = i;
       updateMoveSelection();
       playerChooseMove();
@@ -84,22 +84,19 @@ function calcDamage(att, def, power){
 }
 
 function cpuChooseMove(){
-  // simple AI: random
-  const i = Math.floor(Math.random()*opponent.moves.length);
-  return i;
+  return Math.floor(Math.random()*opponent.moves.length);
 }
 
 async function playerChooseMove(){
-  if(inputLocked) return;
+  if(inputLocked || battleOver) return;
   inputLocked = true;
   const move = player.moves[selectedMoveIndex];
   log(`${player.name} used ${move.name}!`);
   await performTurn({actor:'player', moveIndex:selectedMoveIndex});
-  inputLocked = false;
+  inputLocked = battleOver;
 }
 
 async function performTurn({actor, moveIndex}){
-  // determine order by speed
   let pFirst = player.spd >= opponent.spd ? 'player' : 'opponent';
   if(actor === 'opponent') pFirst = opponent.spd >= player.spd ? 'opponent' : 'player';
 
@@ -109,21 +106,20 @@ async function performTurn({actor, moveIndex}){
   movesThisTurn.push({who: other, moveIndex: other === 'player' ? moveIndex : cpuChooseMove()});
 
   for(const m of movesThisTurn){
+    if (battleOver) return;
     const who = m.who;
-    const moveIdx = m.moveIndex;
     const user = who === 'player' ? player : opponent;
     const target = who === 'player' ? opponent : player;
-    const move = user.moves[moveIdx];
+    const move = user.moves[m.moveIndex];
 
     await sleep(500);
+    if (battleOver) return;
     if(move.curative){
-      // simple heal / increase def
       const heal = Math.min(user.maxhp - user.hp, Math.floor(user.maxhp * 0.25));
       user.hp += heal;
       setStatus();
       log(`${user.name} healed ${heal} HP!`);
     } else {
-      // check accuracy
       if(Math.random() > (move.acc || 1)){
         log(`${user.name}'s ${move.name} missed!`);
       } else {
@@ -134,9 +130,9 @@ async function performTurn({actor, moveIndex}){
       }
     }
 
-    // check faint
     if(target.hp <= 0){
-      log(`${target.name} fainted!`);
+      log(`${target.name} fainted! ${user.name} wins!`);
+      battleOver = true;
       inputLocked = true;
       return;
     }
@@ -147,6 +143,7 @@ function sleep(ms){ return new Promise(res=>setTimeout(res, ms)); }
 
 // simple keyboard navigation
 document.addEventListener('keydown', (e)=>{
+  if(inputLocked || battleOver) return;
   if(e.key === 'ArrowDown' || e.key === 'ArrowRight'){
     selectedMoveIndex = (selectedMoveIndex + 1) % player.moves.length;
     updateMoveSelection();
@@ -156,6 +153,7 @@ document.addEventListener('keydown', (e)=>{
     updateMoveSelection();
     document.querySelector('.move-btn[aria-selected="true"]').focus();
   } else if(e.key === 'Enter' || e.key === ' '){
+    e.preventDefault();
     playerChooseMove();
   }
 });
@@ -164,43 +162,42 @@ document.addEventListener('keydown', (e)=>{
 document.getElementById('btn-reset').addEventListener('click', ()=>{
   player = JSON.parse(JSON.stringify(playerTemplate));
   opponent = JSON.parse(JSON.stringify(opponentTemplate));
-  setStatus(); createMoves(); log('Battle reset.');
+  selectedMoveIndex = 0;
+  battleOver = false;
   inputLocked = false;
+  setStatus(); createMoves(); log('Battle reset.');
 });
 
 document.getElementById('btn-next').addEventListener('click', ()=>{
-  // quick CPU turn for testing
-  if(inputLocked) return;
+  if(inputLocked || battleOver) return;
   inputLocked = true;
   (async ()=>{
     const idx = cpuChooseMove();
     log(`${opponent.name} used ${opponent.moves[idx].name}!`);
     await performTurn({actor:'opponent', moveIndex: idx});
-    inputLocked = false;
+    inputLocked = battleOver;
   })();
 });
 
 // gamepad support
-let gpState = {buttons:[], axes:[]};
 function pollGamepads(){
   const gps = navigator.getGamepads ? navigator.getGamepads() : [];
   for(const gp of gps){
     if(!gp) continue;
-    // simple mapping: dpad buttons 12-15, buttons[0] = A, 1=B
-    if(gp.buttons[12] && gp.buttons[12].pressed) { // up
+    if(inputLocked || battleOver) continue;
+    if(gp.buttons[12] && gp.buttons[12].pressed){
       selectedMoveIndex = (selectedMoveIndex - 1 + player.moves.length) % player.moves.length;
       updateMoveSelection();
       document.querySelector('.move-btn[aria-selected="true"]').focus();
     }
-    if(gp.buttons[13] && gp.buttons[13].pressed) { // down
+    if(gp.buttons[13] && gp.buttons[13].pressed){
       selectedMoveIndex = (selectedMoveIndex + 1) % player.moves.length;
       updateMoveSelection();
       document.querySelector('.move-btn[aria-selected="true"]').focus();
     }
-    if(gp.buttons[0] && gp.buttons[0].pressed){ // A
+    if(gp.buttons[0] && gp.buttons[0].pressed){
       playerChooseMove();
     }
-    // B cancels - no-op for now
   }
   requestAnimationFrame(pollGamepads);
 }
