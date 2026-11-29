@@ -1,46 +1,66 @@
 # PocketArena — Pokémon Battle Simulator
 
-**Project name:** PocketArena — Pokémon Battle Simulator
-**Description:** A lightweight, mobile-first web-based Pokémon battle simulator with keyboard and controller accessibility. Designed for educational and fan-made use; not an official product.
+PocketArena is a small, browser-based, turn-based Pokémon battle prototype. It currently demonstrates a sample battle between Charizard and Blastoise, with move selection by touch/mouse, keyboard, or a compatible gamepad.
 
-## Features
-- Mobile and desktop friendly responsive layout.
-- Controller support via the HTML5 Gamepad API (D-pad to select, A to confirm).
-- Keyboard navigation (arrow keys + Enter/Space).
-- Accessible UI: ARIA attributes, focus management, readable contrast and large interactive controls.
-- Simple turn-based battle system with sample Pokémon (Charizard vs Blastoise) and four moves each.
-- Easy to extend — add more Pokémon, moves, or mechanics in `app.js`.
+## Current features
+
+- Sample Charizard vs. Blastoise battle with four moves per Pokémon.
+- Turn order based on the configured Speed values.
+- Basic damage calculation with a random damage modifier and move accuracy checks.
+- A simplified healing action for moves marked as curative.
+- Battle log and HP bars.
+- Reset button to restart the sample battle.
+- Keyboard navigation with arrow keys and Enter/Space.
+- Gamepad navigation using D-pad up/down and the A button.
+
+## Run locally
+
+There is no build step or dependency installation for this prototype.
+
+1. Clone or download the repository.
+2. Open `index.html` in a modern browser.
+3. Select a move to take a turn.
+
+A static local web server can also be used, for example:
+
+```bash
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`.
 
 ## Files
-- `index.html` — main app HTML.
-- `style.css` — responsive & accessible styles.
-- `app.js` — battle engine + controller & keyboard support.
-- `README.md` — this file.
-- `LICENSE` — MIT license.
 
-## Getting started (development)
-1. Clone or download this repository.
-2. Open `index.html` in a browser (no server required for basic usage).
-3. For local development with live reload, serve with any static server (e.g., `npx serve` or `python -m http.server 8000`).
+| File | Purpose |
+| --- | --- |
+| `index.html` | Battle interface and controls |
+| `style.css` | Responsive presentation |
+| `app.js` | Sample Pokémon data, turn logic, damage, UI, keyboard, and gamepad input |
+| `package-info.txt` | Original project-generation note |
+| `LICENSE` | MIT license |
 
-## Controller mapping (common)
-- D-pad Up / Down: Move selection between move buttons.
-- A (button 0): Confirm / use selected move.
-- B (button 1): Cancel / not used by default.
-- Start/Options: Not mapped by default.
+## Controls
 
-Note: Different gamepads may map buttons differently — browsers expose the mapping. If a controller doesn't work, try a different USB/Bluetooth controller or check your browser's gamepad mapping support.
+| Input | Action |
+| --- | --- |
+| Tap/click a move | Use that move |
+| Arrow keys | Change selected move |
+| Enter or Space | Confirm selected move |
+| Gamepad D-pad up/down | Change selected move |
+| Gamepad A (button 0) | Confirm selected move |
+| Next button | Run a CPU-selected test turn |
+| Reset button | Restore the sample battle |
 
-## Extending the simulator
-- Add new Pokémon by editing the templates in `app.js`.
-- Implement status effects, types, and a full damage formula to get closer to official mechanics.
-- Store teams and implement switching, items, and more robust AI.
+The B gamepad button is not currently implemented, despite being shown in the on-screen help.
 
-## Legal / Trademark notice
-This project is fan-made and for educational purposes. The term "Pokémon" and character names are trademarks of Nintendo / Game Freak / The Pokémon Company. No infringement intended. Remove official names if you plan to publish widely to avoid trademark issues.
+## Known limitations
 
-## Contributing
-PRs welcome — keep changes small and focused. Please follow standard GitHub PR etiquette.
+This is a demonstration, not a full Pokémon battle simulator. It currently has fixed sample combatants, simplified move effects, no type effectiveness, no status conditions, no switching, no team selection, and no persistent save system. The CPU move choice is random. The Next button is a testing control rather than a full turn-based opponent phase.
 
-## License
-This project is licensed under the MIT License — see the `LICENSE` file.
+The battle engine is intentionally lightweight and does not reproduce the official Pokémon damage formula or every in-game battle rule.
+
+## License and trademarks
+
+Licensed under the [MIT License](LICENSE).
+
+This is an independent fan-made project and is not affiliated with, endorsed by, or sponsored by Nintendo, Game Freak, or The Pokémon Company. Pokémon names and related marks belong to their respective owners.
